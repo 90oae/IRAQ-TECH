@@ -11,6 +11,14 @@ if not DEBUG and (not SECRET_KEY or SECRET_KEY=='change-me-in-production'): rais
 SECRET_KEY=SECRET_KEY or 'local-development-only-change-me'
 ALLOWED_HOSTS=[x.strip() for x in os.getenv('ALLOWED_HOSTS','127.0.0.1,localhost').split(',') if x.strip()]
 CSRF_TRUSTED_ORIGINS=[x.strip() for x in os.getenv('CSRF_TRUSTED_ORIGINS','').split(',') if x.strip()]
+# Vercel provides the active deployment hostname at runtime. Include it automatically
+# so preview URLs work without weakening the host check with ALLOWED_HOSTS='*'.
+for vercel_name in ('VERCEL_URL','VERCEL_PROJECT_PRODUCTION_URL'):
+    vercel_host=os.getenv(vercel_name,'').strip().removeprefix('https://').removeprefix('http://').rstrip('/')
+    if vercel_host:
+        if vercel_host not in ALLOWED_HOSTS: ALLOWED_HOSTS.append(vercel_host)
+        vercel_origin='https://'+vercel_host
+        if vercel_origin not in CSRF_TRUSTED_ORIGINS: CSRF_TRUSTED_ORIGINS.append(vercel_origin)
 INSTALLED_APPS=['django.contrib.admin','django.contrib.auth','django.contrib.contenttypes','django.contrib.sessions','django.contrib.messages','django.contrib.staticfiles','store']
 MIDDLEWARE=['django.middleware.security.SecurityMiddleware','django.contrib.sessions.middleware.SessionMiddleware','django.middleware.common.CommonMiddleware','django.middleware.csrf.CsrfViewMiddleware','django.contrib.auth.middleware.AuthenticationMiddleware','django.contrib.messages.middleware.MessageMiddleware','django.middleware.clickjacking.XFrameOptionsMiddleware']
 ROOT_URLCONF='config.urls'; WSGI_APPLICATION='config.wsgi.application'
