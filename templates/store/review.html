@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<div class="auth"><p class="eyebrow">مراجعة المنتج</p><h1>{{ product.name }}</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">إرسال المراجعة</button></form></div>{% endblock %}
